@@ -1,0 +1,44 @@
+correlação par a par entre as variáveis independentes[1] 0.6971318
+
+Resumo do modelo:
+
+Call:
+lm(formula = Height ~ `Extra D` + DBH0)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-7.5328 -0.5863 -0.1527  0.4630  3.9647 
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  1.3964655  0.0909754  15.350   <2e-16 ***
+`Extra D`   -0.0006122  0.0009982  -0.613     0.54    
+DBH0         0.0250916  0.0014219  17.646   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.9557 on 845 degrees of freedom
+Multiple R-squared:  0.4058,	Adjusted R-squared:  0.4044 
+F-statistic: 288.6 on 2 and 845 DF,  p-value: < 2.2e-16
+
+Intervalo de confiança para as variáveis independentes: 
+Diâmetro à altura do peito: 
+          2.5 %     97.5 %
+DBH0 0.02230071 0.02788255
+Diâmetro a 30 cm: 
+                 2.5 %      97.5 %
+`Extra D` -0.002571352 0.001346942
+Medida de erro percentual do modelo: 
+[1] 24.72833
+resultados do teste de Durbin-Watson (correlação entre os resíduos: 
+
+	Durbin-Watson test
+
+data:  modelo
+DW = 1.2927, p-value < 2.2e-16
+alternative hypothesis: true autocorrelation is greater than 0
+
+previsão para 15cm de DBH0 e 20 de D30cm: 
+       fit      lwr      upr
+1 1.760596 1.611083 1.910109
+Vê-se que a previsão de 1.7 não foi muito boa. O modelo tem um erro alto

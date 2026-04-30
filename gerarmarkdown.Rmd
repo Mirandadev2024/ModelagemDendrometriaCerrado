@@ -1,0 +1,129 @@
+---
+title: "ModelagemRegressaoVarDendrometricas"
+author: "Francisco"
+date: "2026-04-30"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Carregando pacotes
+
+```{r}
+library(ggplot2)
+library(readxl)
+library(dplyr)
+library(scatterplot3d)
+library(Metrics)
+library(lmtest)
+```
+
+# Importação dos dados
+
+```{r}
+dados <- read_xlsx("dados.xlsx")
+head(dados)
+```
+
+# Tratamento dos dados
+
+```{r}
+dados <- dados %>%
+  mutate(
+    Height = as.numeric(Height),
+    `Extra D` = as.numeric(`Extra D`),
+    DBH0 = as.numeric(DBH0)
+  ) %>%
+  mutate(
+    Height = ifelse(
+      is.na(Height),
+      mean(Height, na.rm = TRUE),
+      Height
+    )
+  )
+```
+
+# Análise exploratória
+
+```{r}
+par(mfrow = c(1,2), mar = c(4,4,2,1), pch = 1, col = "darkgreen")
+
+plot(dados$`Extra D`, dados$Height,
+     xlab = "Diâmetro da base (D30cm)",
+     ylab = "Altura",
+     main = "Altura vs D30cm")
+
+abline(lm(Height ~ `Extra D`, data = dados), col = "red", lwd = 2)
+
+plot(dados$DBH0, dados$Height,
+     xlab = "DAP",
+     ylab = "Altura",
+     main = "Altura vs DAP")
+
+abline(lm(Height ~ DBH0, data = dados), col = "red", lwd = 2)
+```
+
+# Transformações log
+
+```{r}
+dados2 <- dados %>%
+  mutate(
+    DBH0_log = log(DBH0 + 1),
+    ExtraD_log = log(`Extra D` + 1),
+    Height_log = log(Height + 1)
+  )
+```
+
+# Visualização 3D
+
+```{r}
+ggplot(dados2, aes(x = DBH0_log, y = ExtraD_log, color = Height_log)) +
+  geom_point() +
+  scale_color_viridis_c()
+```
+
+# Modelo
+
+```{r}
+dados_dapmaior_5cm <- dados %>% filter(DBH0 > 5)
+
+modelo <- lm(Height ~ `Extra D` + DBH0, data = dados_dapmaior_5cm)
+summary(modelo)
+```
+
+# Intervalos de confiança
+
+```{r}
+confint(modelo)
+```
+
+# Erro do modelo
+
+```{r}
+erro <- mape(dados_dapmaior_5cm$Height, modelo$fitted.values)
+erro * 100
+```
+
+# Durbin-Watson
+
+```{r}
+dwtest(modelo)
+```
+
+# Diagnóstico
+
+```{r}
+plot(modelo)
+```
+
+# Previsão
+
+```{r}
+novo <- model.frame(modelo)[1, ]
+novo$DBH0 <- 15
+novo$`Extra D` <- 20
+
+predict(modelo, newdata = novo, interval = "confidence")
+```

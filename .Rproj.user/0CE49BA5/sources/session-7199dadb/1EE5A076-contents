@@ -1,0 +1,6 @@
+library(gridExtra)
+
+p1 <- ggplot(dados, aes(diametro_base, altura)) + geom_point()
+p2 <- ggplot(dados, aes(diametro_peito, altura)) + geom_point()
+
+grid.arrange(p1, p2, ncol = 2)
